@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Sketch Stage — Kid</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:#fffaf0; color:#1b2533; font-family:-apple-system, "Apple SD Gothic Neo", sans-serif; font-size:17px; }
+  header { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:10px; padding:10px 14px; background:#ff9f1c; color:#fff; }
+  header h1 { font-size:18px; margin:0; flex:1; }
+  header button { background:rgba(255,255,255,.25); color:#fff; border:0; border-radius:8px; padding:8px 12px; font-size:15px; }
+  .page { display:none; padding:14px; max-width:720px; margin:0 auto; }
+  .page.on { display:block; }
+  h2 { font-size:20px; margin:6px 0 12px; }
+  .btn { display:inline-block; border:0; border-radius:14px; padding:14px 18px; font-size:18px; font-weight:bold; cursor:pointer; background:#e6ebf2; color:#1b2533; }
+  .btn.p { background:#ff9f1c; color:#fff; }
+  .btn.g { background:#2ec4b6; color:#fff; }
+  .btn.b { background:#1f6feb; color:#fff; }
+  .btn.wide { width:100%; margin-top:10px; }
+  .btn:disabled { opacity:.4; }
+  .grid { display:grid; grid-template-columns: repeat(5, 1fr); gap:8px; }
+  .grid .btn { padding:14px 0; text-align:center; font-size:20px; }
+  .grid .btn.on { background:#ff9f1c; color:#fff; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+  .chip { border:2px solid #ffd166; background:#fff; border-radius:999px; padding:8px 14px; font-size:16px; cursor:pointer; }
+  .chip.on { background:#ffd166; }
+  input[type=text], textarea { width:100%; font-size:18px; padding:12px; border:2px solid #e6ebf2; border-radius:12px; font-family:inherit; }
+  textarea { min-height:72px; resize:none; }
+  .cards { display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; }
+  .card { background:#fff; border:3px solid #e6ebf2; border-radius:14px; padding:10px 6px; text-align:center; cursor:pointer; }
+  .card.on { border-color:#ff9f1c; }
+  .card .ic { font-size:30px; line-height:64px; }
+  .card .nm { font-size:14px; margin-top:4px; }
+  .canvasWrap { position:relative; width:100%; background:#fff; border:3px solid #e6ebf2; border-radius:14px; overflow:hidden; touch-action:none; }
+  .canvasWrap canvas { display:block; width:100%; height:100%; }
+  .zoomLayer { position:absolute; inset:0; transform-origin:0 0; }
+  .zoomLayer canvas { position:absolute; inset:0; }
+  .zoomBtns { position:absolute; right:8px; bottom:8px; display:flex; gap:6px; z-index:3; }
+  .zoomBtns button { width:44px; height:44px; border:0; border-radius:12px; background:rgba(27,37,51,.75); color:#fff; font-size:22px; font-weight:bold; }
+  .zoomBtns button.r { width:auto; padding:0 10px; font-size:13px; }
+  #guide, #lines { position:absolute; inset:0; pointer-events:none; }
+  #lines { pointer-events:auto; }
+  .tools { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; align-items:center; }
+  .sw { width:34px; height:34px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 2px #ddd; cursor:pointer; }
+  .sw.on { box-shadow:0 0 0 3px #1b2533; }
+  .size { width:34px; height:34px; border-radius:50%; background:#eee; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .size.on { background:#ffd166; }
+  .size i { background:#1b2533; border-radius:50%; display:block; }
+  .tool { border:0; background:#e6ebf2; border-radius:10px; padding:8px 12px; font-size:15px; }
+  .tool.on { background:#ffd166; }
+  .items { display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; }
+  .item { background:#fff; border:2px solid #e6ebf2; border-radius:12px; overflow:hidden; position:relative; }
+  .item img { width:100%; aspect-ratio:1; object-fit:contain; background:#f6f8fb; display:block; }
+  .item.world img { aspect-ratio:16/9; object-fit:cover; }
+  .item p { margin:0; padding:6px; font-size:13px; line-height:1.3; }
+  .item .tag { position:absolute; top:6px; left:6px; background:#2ec4b6; color:#fff; font-size:11px; padding:2px 6px; border-radius:6px; }
+  .msg { background:#fff3cd; border-radius:12px; padding:12px; margin:10px 0; font-size:16px; }
+  .msg.ok { background:#d1fae5; }
+  .msg.no { background:#fee2e2; }
+  .hline { position:absolute; left:0; right:0; height:0; border-top:3px dashed #1f6feb; }
+  .hline span { position:absolute; left:8px; top:-30px; background:#1f6feb; color:#fff; font-size:13px; padding:4px 8px; border-radius:8px; }
+  .hline.ground { border-color:#b45309; } .hline.ground span { background:#b45309; }
+  .handle { position:absolute; right:8px; top:-22px; width:44px; height:44px; border-radius:50%; background:#fff; border:3px solid currentColor; display:flex; align-items:center; justify-content:center; font-size:20px; touch-action:none; }
+  .preview { width:100%; aspect-ratio:16/9; background:#03132b; border-radius:14px; overflow:hidden; }
+  .preview canvas { width:100%; height:100%; display:block; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+  .row .btn { flex:1; text-align:center; }
+  .small { font-size:14px; color:#556; }
+  #photoIn { display:none; }
+  .near { background:#fff; border:2px solid #e6ebf2; border-radius:12px; padding:10px; margin-top:8px; }
+  .near .row { margin:6px 0 0; }
+  .near b { font-size:17px; }
+  #askBanner { position:fixed; left:10px; right:10px; top:64px; z-index:25; background:#0b3d91; color:#fff; border-radius:14px; padding:14px; display:none; box-shadow:0 8px 30px rgba(0,0,0,.3); }
+  #askBanner.on { display:block; }
+  #askBanner .row .btn { flex:1; text-align:center; }
+  #duel { position:fixed; inset:0; z-index:28; background:#1b2533; color:#fff; display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; }
+  #duel.on { display:flex; }
+  #duel h1 { margin:0; font-size:30px; }
+  #duel .big { font-size:64px; font-weight:bold; color:#ffd166; }
+  #duel .pad button { background:#e63946; }
+  #duel .score { font-size:20px; }
+  #cutEd { position:fixed; inset:0; background:#1b2533; z-index:30; display:none; flex-direction:column; color:#fff; }
+  #cutEd.on { display:flex; }
+  #cutEd .top { display:flex; gap:8px; align-items:center; padding:10px 12px; flex-wrap:wrap; }
+  #cutEd .top button { border:0; border-radius:10px; padding:10px 12px; font-size:15px; background:#3a4a60; color:#fff; }
+  #cutEd .top button.on { background:#ff9f1c; }
+  #cutEd .top button.p { background:#2ec4b6; }
+  #cutEd .wrap { flex:1; display:flex; align-items:center; justify-content:center; overflow:hidden; background:repeating-conic-gradient(#2a3442 0 25%, #1f2733 0 50%) 0 0/24px 24px; touch-action:none; }
+  #cutEd canvas { max-width:100%; max-height:100%; }
+  #cutEd .bot { padding:10px 12px; font-size:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  #cutEd input[type=range] { flex:1; }
+  .pad { display:grid; grid-template-columns: repeat(3, 84px); grid-template-rows: repeat(3, 84px); gap:8px; justify-content:center; margin:14px auto; }
+  .pad button { font-size:34px; border:0; border-radius:16px; background:#ff9f1c; color:#fff; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .pad button:active, .pad button.on { background:#c2410c; }
+  .pad .c { background:#e6ebf2; color:#556; font-size:14px; }
+  .chatrow { display:flex; gap:8px; }
+  .chatrow input { flex:1; }
+  .ctrlPick { display:flex; gap:8px; overflow-x:auto; padding:4px 0; }
+  .ctrlPick img { width:64px; height:64px; object-fit:contain; background:#fff; border:3px solid #e6ebf2; border-radius:12px; }
+  .ctrlPick img.on { border-color:#ff9f1c; }
+  #sheet { position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; align-items:flex-end; z-index:20; }
+  #sheet.on { display:flex; }
+  #sheet .box { background:#fff; width:100%; border-radius:20px 20px 0 0; padding:16px 16px 28px; }
+  #sheet img { width:100%; max-height:200px; object-fit:contain; background:#f6f8fb; border-radius:12px; }
+  #sheet .btn { width:100%; margin-top:10px; text-align:left; }
+  #sheet .btn small { display:block; font-weight:normal; font-size:13px; opacity:.85; }
+</style>
+</head>
+<body>
+<header><h1 id="title">스케치 무대</h1><span id="who"></span><button id="home" style="display:none">내 보관함</button></header>
+
+<!-- A 입장 -->
+<div class="page on" id="pEnter">
+  <h2>내 자리 번호를 골라요</h2>
+  <div class="grid" id="seatGrid"></div>
+  <h2 style="margin-top:18px">별명을 정해요</h2>
+  <input type="text" id="nick" placeholder="별명을 쓰거나 아래에서 골라요" maxlength="10">
+  <div class="chips" id="nickChips"></div>
+  <p class="small">진짜 이름 말고 별명으로 써요. 무대에서 "7번 번개상어"처럼 보여요.</p>
+  <button class="btn p wide" id="enterBtn">들어가기</button>
+</div>
+
+<!-- B 홈 -->
+<div class="page" id="pHome">
+  <div class="row">
+    <button class="btn p" id="goDraw">✏️ 그림 만들기</button>
+    <button class="btn g" id="goWorld">🗺️ 배경 만들기</button>
+    <button class="btn b" id="goStage">🎬 내 무대</button>
+    <button class="btn" id="goCtrl" style="background:#ffd166">🕹️ 조종하기</button>
+  </div>
+  <div id="allowNote" class="msg"></div>
+  <h2>내가 만든 것</h2>
+  <div class="items" id="myItems"></div>
+  <p class="small" id="emptyNote">아직 없어요. 그림 만들기를 눌러 볼까요?</p>
+</div>
+
+<!-- C 그림 만들기 -->
+<div class="page" id="pDraw">
+  <h2>무엇을 그릴까요?</h2>
+  <div class="cards" id="exhibits"></div>
+  <div id="drawArea" style="display:none">
+    <h2 style="margin-top:16px" id="drawH2">그려요 <span class="small" id="guideNote"></span></h2>
+    <div class="canvasWrap" style="aspect-ratio:1" id="drawWrap">
+      <div class="zoomLayer" id="drawZoom"><canvas id="guide"></canvas><canvas id="draw"></canvas></div>
+      <div class="zoomBtns"><button data-z="-">－</button><button data-z="+">＋</button><button class="r" data-z="0">원래 크기</button></div>
+    </div>
+    <p class="small" id="zoomHint">두 손가락으로 벌리면 확대, 오므리면 축소, 두 손가락으로 끌면 이동해요.</p>
+    <div class="chips" id="constelChips" style="display:none"></div>
+    <div class="tools" id="palette"></div>
+    <div class="tools">
+      <div class="size on" data-s="6"><i style="width:6px;height:6px"></i></div>
+      <div class="size" data-s="14"><i style="width:12px;height:12px"></i></div>
+      <div class="size" data-s="26"><i style="width:20px;height:20px"></i></div>
+      <button class="tool" id="eraser">지우개</button>
+      <button class="tool" id="undo">되돌리기</button>
+      <button class="tool" id="clearDraw">다 지우기</button>
+      <button class="tool" id="guideToggle">도안 끄기</button>
+      <button class="tool" id="starTool" style="display:none">⭐ 별 도구</button>
+      <button class="tool" id="starNew" style="display:none">새 줄 시작</button>
+      <button class="tool" id="nightBg" style="display:none">🌑 밤 배경</button>
+      <label class="tool" id="photoBtn" style="display:none">📷 사진·앨범<input type="file" id="photoIn" accept="image/*"></label>
+    </div>
+    <h2>이 그림은 어느 쪽을 보고 있어요?</h2>
+    <p class="small">무대에서 이쪽이 앞이 돼요. 수영할 때는 머리가 앞으로 가요.</p>
+    <div class="chips" id="faceChips"><span class="chip" data-f="left">◀ 왼쪽을 봐요</span><span class="chip" data-f="right">▶ 오른쪽을 봐요</span><span class="chip" data-f="front">앞(정면)을 봐요</span></div>
+    <h2>이 그림을 설명해요</h2>
+    <textarea id="desc" placeholder="예: 밤바다에서 별빛을 받으며 천천히 헤엄치는 고래"></textarea>
+    <div class="chips" id="tags"></div>
+    <div class="row">
+      <button class="btn b" id="aiBtn">✨ 그린 그림 AI로 바꾸기</button>
+      <button class="btn g" id="rawBtn">그대로 쓰기</button>
+    </div>
+    <p class="small" id="genHint" style="margin:2px 0 0">그리기 어려우면, 글로 설명해서 AI가 새로 만들 수도 있어요.</p>
+    <div class="row">
+      <button class="btn b" id="genBtn" style="display:none;background:#6f42c1">✨ 글로 새로 만들기</button>
+    </div>
+    <p class="small" id="finishNote">완성 버튼은 선생님이 열어 주면 여기에 나타나요.</p>
+    <div id="drawMsg"></div>
+    <div id="resultBox" style="display:none">
+      <h2>완성!</h2>
+      <img id="resultImg" style="width:100%;max-height:300px;object-fit:contain;background:#f6f8fb;border-radius:14px">
+      <div class="row">
+        <button class="btn p" id="sendSprite">🎬 무대로 보내기</button>
+        <button class="btn" id="keepSprite">보관함에만 두기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- D 배경 만들기 -->
+<div class="page" id="pWorld">
+  <h2>어떤 곳인가요?</h2>
+  <div class="cards" id="kinds">
+    <div class="card" data-k="water"><div class="ic">🌊</div><div class="nm">물속</div></div>
+    <div class="card" data-k="landsky"><div class="ic">🏞️</div><div class="nm">땅과 하늘</div></div>
+    <div class="card" data-k="all"><div class="ic">🏝️</div><div class="nm">물·땅·하늘</div></div>
+    <div class="card" data-k="free"><div class="ic">🌌</div><div class="nm">규칙 없는 곳</div></div>
+  </div>
+  <div id="worldArea" style="display:none">
+    <h2 style="margin-top:16px">배경을 그려요</h2>
+    <div class="canvasWrap" style="aspect-ratio:16/9" id="wdrawWrap">
+      <div class="zoomLayer" id="wdrawZoom"><canvas id="wdraw"></canvas><div id="lines"></div></div>
+      <div class="zoomBtns"><button data-z="-">－</button><button data-z="+">＋</button><button class="r" data-z="0">원래 크기</button></div>
+    </div>
+    <div class="tools" id="wpalette"></div>
+    <div class="tools">
+      <div class="size wsize on" data-s="8"><i style="width:6px;height:6px"></i></div>
+      <div class="size wsize" data-s="24"><i style="width:12px;height:12px"></i></div>
+      <div class="size wsize" data-s="60"><i style="width:20px;height:20px"></i></div>
+      <button class="tool" id="wfill">바탕 채우기</button>
+      <button class="tool" id="wundo">되돌리기</button>
+      <button class="tool" id="wclear">다 지우기</button>
+      <label class="tool" id="wphotoBtn" style="display:none">📷 사진·앨범<input type="file" id="wphotoIn" accept="image/*"></label>
+    </div>
+    <p class="small" id="lineNote">파란 선 = 물 표면, 갈색 선 = 땅. 동그라미를 잡고 위아래로 옮겨요.</p>
+    <h2>이곳 이름과 설명</h2>
+    <input type="text" id="wname" placeholder="예: 번개상어의 화산섬" maxlength="16">
+    <textarea id="wdesc" placeholder="예: 용암이 흐르는 화산섬 옆 바다. 위에는 무지개가 떠요" style="margin-top:8px"></textarea>
+    <div class="chips" id="wtags"></div>
+    <div class="row">
+      <button class="btn g" id="saveWorld">저장하고 내 무대에서 보기</button>
+    </div>
+    <div id="worldMsg"></div>
+  </div>
+</div>
+
+<!-- G 조종 -->
+<div class="page" id="pCtrl">
+  <h2>무대에서 내 그림 움직이기</h2>
+  <p class="small">무대에 보낸 그림을 골라요. 화살표를 누르고 있으면 그쪽으로 움직여요. 손을 떼면 3초 뒤에 혼자 돌아다녀요. 청소 시간에는 가운데 [줍기]로 쓰레기를 줍고, 수거선·수거함 옆에서 [놓기]! 마법의 밤에서는 [줍기]로 내 작품을 들어 옮기고 돌려서 전시해요.<br>가라앉은 것은 못 움직이고, 물고기·잠수함은 물 밖으로 못 나가요(설명에 능력을 써 주면 달라져요).</p>
+  <div class="ctrlPick" id="ctrlPick"></div>
+  <div class="pad">
+    <span></span><button data-d="0,-1">▲</button><span></span>
+    <button data-d="-1,0">◀</button><button id="padGrab" style="background:#2ec4b6;font-size:20px">줍기</button><button data-d="1,0">▶</button>
+    <span></span><button data-d="0,1">▼</button><span></span>
+  </div>
+  <div class="row" id="artRow" style="display:none;justify-content:center"><button class="btn" data-r="rotl" style="font-size:26px">↺ 왼쪽으로</button><button class="btn" data-r="rotr" style="font-size:26px">↻ 오른쪽으로</button></div>
+  <p class="small" id="artNote" style="display:none">작품을 든 상태예요. 옮기고 돌린 뒤 [놓기]를 누르면 그 자리에 전시돼요.</p>
+  <h2>친구와 놀기</h2>
+  <div class="row"><button class="btn g" id="bFriendPick">🤝 친구하기</button><button class="btn p" id="bDuelPick">🤼 씨름하기</button></div>
+  <p class="small" id="nearNote">누르면 무대에 있는 친구 목록이 나와요. 고르면 둘이 만나서 시작해요.</p>
+  <h2>말하기</h2>
+  <div class="chatrow"><input type="text" id="chatIn" maxlength="40" placeholder="예: 안녕! 나는 번개상어야"><button class="btn p" id="chatSend">말하기</button></div>
+  <div class="chips" id="chatChips"></div>
+  <div id="ctrlMsg"></div>
+</div>
+
+<!-- E 내 무대 -->
+<div class="page" id="pStage">
+  <div class="preview"><canvas id="mini"></canvas></div>
+  <div class="chips" id="stageWorlds"></div>
+  <div class="row">
+    <button class="btn" id="mFriend">친구</button><button class="btn" id="mSsireum">씨름</button><button class="btn" id="mDance">춤</button><button class="btn" id="mSound">🔊</button>
+  </div>
+  <h2>무대에 올릴 내 그림</h2>
+  <div class="items" id="stageItems"></div>
+  <div class="row">
+    <button class="btn g" id="submitWorld">🙋 이 배경을 선생님께 보여주기</button>
+  </div>
+  <div id="stageMsg"></div>
+</div>
+
+<div id="pickSheet" style="position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;z-index:26">
+  <div style="background:#fff;width:100%;border-radius:20px 20px 0 0;padding:16px 16px 28px;max-height:75vh;overflow:auto">
+    <h2 id="pickTitle">누구와?</h2>
+    <div id="pickList" class="items" style="grid-template-columns:repeat(2,1fr)"></div>
+    <button class="btn wide" id="pickCancel">취소</button>
+  </div>
+</div>
+<div id="askBanner"><div id="askText" style="font-size:18px;font-weight:bold;margin-bottom:10px"></div><div class="row"><button class="btn p" id="askYes">수락</button><button class="btn" id="askNo">거절</button></div></div>
+<div id="duel">
+  <h1>🤼 씨름!</h1>
+  <div id="duelVs" class="score"></div>
+  <div class="big" id="duelBig">준비…</div>
+  <div class="pad">
+    <span></span><button data-k="u">▲</button><span></span>
+    <button data-k="l">◀</button><span class="c" style="display:flex;align-items:center;justify-content:center;font-size:13px;color:#aab">연타!</span><button data-k="r">▶</button>
+    <span></span><button data-k="d">▼</button><span></span>
+  </div>
+  <p class="small" style="color:#cdd">같은 방향만 누르면 1점, 방향을 바꾸면 2점! 여러 방향을 빠르게 눌러요.</p>
+  <div class="score" id="duelScore"></div>
+  <button class="btn" id="duelClose" style="display:none">닫기</button>
+</div>
+<div id="cutEd">
+  <div class="top">
+    <button class="on" data-m="erase">🧽 배경 지우기</button><button data-m="keep">🎯 대상만 남기기</button>
+    <button id="cutAuto">자동(밝은 배경)</button><button id="cutAi">✨ AI로 지우기</button>
+    <button id="cutUndo">되돌리기</button><button id="cutReset">처음으로</button>
+    <button class="p" id="cutDone">완료</button><button id="cutCancel">취소</button>
+  </div>
+  <div class="wrap"><canvas id="cutCv"></canvas></div>
+  <div class="bot"><span id="cutHint">지울 배경을 톡톡 눌러요. 비슷한 색이 이어진 곳이 함께 지워져요.</span><span>감도</span><input type="range" id="cutTol" min="10" max="120" value="40"></div>
+</div>
+<div id="sheet"><div class="box">
+  <h2>이 사진을 어떻게 할까요?</h2>
+  <img id="sheetImg">
+  <button class="btn p" id="optCut">🎯 사진 속 대상만 오려서 그림으로<small>배경을 지우고 대상만 남겨요. 그 위에 더 그려도 돼요</small></button>
+  <button class="btn g" id="optBg">🖼️ 이대로 배경(장소)으로<small>배경 만들기로 가서 물·땅 선을 정해요</small></button>
+  <button class="btn" id="optTrace" style="background:#ffd166">🔍 흐리게 깔고 따라 그리기<small>사진이 연하게 깔려요. 그 위에 선을 그리면 내 그림만 남아요</small></button>
+  <button class="btn b" id="optAi">✨ AI로 바꾸기<small>설명을 쓰면 AI가 무대에 어울리는 그림으로 만들어요</small></button>
+  <button class="btn" id="optCancel">취소</button>
+</div></div>
+<script>/* JS 는 항상 새로 받는다 (GitHub Pages 10분 캐시 우회) */
+(function(){var v=Date.now();['stage_engine.js','stage_demos.js','stage_guides.js','stage_bus.js','stage_server.js','stage_rt.js'].forEach(function(f){document.write('<script src="../'+f+'?v='+v+'"><\/script>');});})();</script>
+<script>
+/* ───────── 자료 ───────── */
+var NICKS = ['번개상어','무지개고래','용감한게','반짝별','바다친구','초록거북','노랑오리','하늘새','씩씩이','방글이','테우선장','해녀삼춘'];
+var EXHIBITS = [
+  { id:'whale',    nm:'참고래',   cat:'whale',   guide:'whale',    tags:['밤바다에서','별빛을 받으며','새끼와 함께','물 위로 뛰어오르며','천천히 헤엄치는','노래를 부르는'] },
+  { id:'oarfish',  nm:'산갈치',   cat:'fish',    guide:'oarfish',  tags:['은색으로 반짝이며','깊은 바다에서','리본처럼 춤추며','빨간 지느러미를 펄럭이며'] },
+  { id:'crab',     nm:'게',       cat:'crawler', guide:'crab',     tags:['옆으로 걸으며','바위 위에서','집게를 흔들며','모래 속에 숨어'] },
+  { id:'clam',     nm:'조개',     cat:'clam',    guide:'clam',     tags:['입을 벌렸다 닫으며','진주를 품고','통통 튀며','물을 뿜으며'] },
+  { id:'squid',    nm:'오징어',   cat:'fish',    guide:'squid',    tags:['먹물을 뿜으며','다리를 흔들며','쓩 하고 빠르게','반짝이며'] },
+  { id:'octopus',  nm:'문어',     cat:'crawler', guide:'octopus',  tags:['다리 여덟 개로','바위 틈에 숨어','꿈틀꿈틀','색을 바꾸며'] },
+  { id:'haenyeo',  nm:'해녀',     cat:'person',  guide:'haenyeo',  tags:['숨을 참고','전복을 따며','태왁을 안고','물질하러 가는','휘파람 숨비소리'] },
+  { id:'person',   nm:'사람',     cat:'person',  guide:'person',   tags:['손을 흔들며','달리는','헤엄치는','웃으며','춤추는'] },
+  { id:'bird',     nm:'새',       cat:'bird',    guide:'bird',     tags:['하늘 높이','날개를 펴고','바람을 타고','노래하며'] },
+  { id:'raft',     nm:'뗏목',     cat:'boat',    guide:'raft',     tags:['노를 저으며','파도를 넘어','물고기를 싣고','친구를 태우고'] },
+  { id:'sailboat', nm:'돛단배',   cat:'boat',    guide:'sailboat', tags:['바람을 받아','멀리 떠나는','포구로 돌아오는','돛을 활짝 펴고'] },
+  { id:'car',      nm:'자동차',   cat:'vehicle', guide:'car',      tags:['빠르게 달리는','물속을 날아다니는','빵빵 경적을 울리며','반짝이는'] },
+  { id:'airplane', nm:'비행기',   cat:'aircraft', guide:'airplane', tags:['구름 위를 날며','하늘을 가르며','빙글 돌며','착륙하는'] },
+  { id:'paperplane', nm:'종이비행기', cat:'light', guide:'paperplane', tags:['바람에 실려','살랑살랑','멀리 날아가는','빙글 도는'] },
+  { id:'submarine', nm:'잠수함',  cat:'sub',     guide:'submarine', tags:['깊은 바다로','잠망경을 올리고','거품을 내며','조용히'] },
+  { id:'art',      ic:'🖼️', nm:'전시 작품', cat:'art', guide:null, art:true, tags:['별자리','달과 별','무지개','우리 가족','내 얼굴','꿈꾸는 바다','반짝반짝'] },
+  { id:'photo',    ic:'📷', nm:'사진·앨범 따라 그리기', cat:'fish', guide:null, tags:['날아다니는','헤엄치는','뛰어오르는','걸어다니는','떠다니는','반짝이는'] },
+  { id:'free',     ic:'🎨', nm:'내 마음대로', cat:'fish', guide:null, tags:['날아다니는','헤엄치는','뛰어오르는','반짝이는','커다란','아주 작은','웃고 있는'] }
+];
+var COMMON_TAGS = ['친구와 함께','신나게 춤추며','씨름을 하며','빙글빙글 돌며'];
+var WORLD_TAGS = ['용암이 흐르는','무지개가 뜬','별이 가득한','파도가 치는','돌담이 있는','눈이 내리는','사탕으로 만든','아주 깊은'];
+var COLORS = ['#1b2533','#e63946','#ff9f1c','#ffd166','#2ec4b6','#1f6feb','#8338ec','#ff7ab6','#7a4b2a','#8fa3b8','#ffffff','#4caf50'];
+
+/* ───────── 저장 (지금은 이 기기 안. 서버 연결 후 서버에도) ───────── */
+var seat = null, nick = '', store = null;
+function load() { store = JSON.parse(localStorage.getItem('kid_' + seat) || '{"items":[]}'); }
+function save() { localStorage.setItem('kid_' + seat, JSON.stringify(store)); }
+var allow = JSON.parse(localStorage.getItem('teacherAllow') || '{"draw":true,"photo":false,"ai":false,"raw":false,"world":false,"gallery":false}');
+if (/[?&]all=1/.test(location.search)) allow = { draw: true, photo: true, ai: true, raw: true, world: true, gallery: true };   // 시험용: 전부 열기
+StageBus.on(function (m) {
+  if (m.type === 'allow') { allow = m.allow; localStorage.setItem('teacherAllow', JSON.stringify(allow)); applyAllow(); }
+  if (m.type === 'wipe') { Object.keys(localStorage).filter(function (k) { return k.indexOf('kid_') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); if (seat) { load(); renderHome(); } }
+  if (m.type === 'defineWorld' && m.show) { gallery[m.id] = m; }
+  if (m.type === 'remove') m = { type: 'removeItem', id: m.id };
+  if (m.type === 'removeItem') {                 // 강사가 지운 그림: 보관함에서도 뺀다
+    Object.keys(localStorage).filter(function (key) { return key.indexOf('kid_') === 0; }).forEach(function (key) {
+      var st = JSON.parse(localStorage.getItem(key) || '{"items":[]}'); var n = st.items.length;
+      st.items = st.items.filter(function (i) { return i.id !== m.id; }); if (st.items.length !== n) localStorage.setItem(key, JSON.stringify(st));
+    });
+    if (seat) { load(); renderHome(); if (miniEngine) miniEngine.removeSprite(m.id); }
+  }
+});
+var gallery = {};
+
+/* ───────── 화면 전환 ───────── */
+function show(id) { document.querySelectorAll('.page').forEach(function (p) { p.classList.toggle('on', p.id === id); }); window.scrollTo(0, 0); document.getElementById('home').style.display = (id === 'pEnter' || id === 'pHome') ? 'none' : ''; if (id === 'pStage') startMini(); }
+document.getElementById('home').onclick = function () { renderHome(); show('pHome'); };
+function msg(el, text, cls) { document.getElementById(el).innerHTML = text ? '<div class="msg ' + (cls || '') + '">' + text + '</div>' : ''; }
+
+/* ───────── A 입장 ───────── */
+var seatGrid = document.getElementById('seatGrid');
+for (var s = 1; s <= 15; s++) (function (n) { var b = document.createElement('button'); b.className = 'btn'; b.textContent = n; b.onclick = function () { seat = n; seatGrid.querySelectorAll('.btn').forEach(function (x) { x.classList.toggle('on', +x.textContent === n); }); var st = JSON.parse(localStorage.getItem('kid_' + n) || '{}'); if (st.nick) document.getElementById('nick').value = st.nick; }; seatGrid.appendChild(b); })(s);
+var nickChips = document.getElementById('nickChips');
+NICKS.forEach(function (n) { var c = document.createElement('span'); c.className = 'chip'; c.textContent = n; c.onclick = function () { document.getElementById('nick').value = n; }; nickChips.appendChild(c); });
+document.getElementById('enterBtn').onclick = function () {
+  nick = document.getElementById('nick').value.trim();
+  if (!seat) { alert('자리 번호를 골라요'); return; }
+  if (!nick) { alert('별명을 정해요'); return; }
+  load(); store.nick = nick; save();
+  document.getElementById('who').textContent = seat + '번 ' + nick;
+  renderHome(); show('pHome');
+  if (serverOn) StageServer.call('enter', { seat: seat, nick: nick }).then(function (r) {
+    if (!r || !r.ok) return;
+    allow = r.allow; applyAllow();
+    (r.items || []).forEach(function (it) {                                  // 서버 보관함 → 이 기기에 없는 것만 받아온다
+      if (store.items.some(function (x) { return x.id === it.id; })) return;
+      StageServer.image(it.fileId).then(function (d) { if (!d) return; var local = { id: it.id, kind: it.kind, seat: it.seat, nick: it.nick, cat: it.cat, catName: '', desc: it.desc, abil: it.abil, rig: it.rig, rigBox: it.rigBox, dataUrl: d, sent: it.state !== 'kept', name: it.name, wkind: it.wkind, band: it.band }; store.items.push(local); save(); renderHome(); });
+    });
+  });
+};
+var serverOn = false;
+StageServer.init('kid', { onOnline: function () { serverOn = true; } });
+var savePromises = {};
+function serverSave(it) { if (!serverOn) return Promise.resolve(null); var pr = StageServer.call('saveItem', { seat: seat, nick: nick, item: it }).catch(function () { return null; }); savePromises[it.id] = pr; return pr; }
+
+/* ───────── B 홈 ───────── */
+function applyAllow() {
+  document.getElementById('goDraw').disabled = !allow.draw;
+  document.getElementById('goWorld').disabled = !allow.world;
+  document.getElementById('photoBtn').style.display = allow.photo ? '' : 'none';
+  var pc = document.querySelector('#exhibits .card[data-id="photo"]'); if (pc) pc.style.display = allow.photo ? '' : 'none';
+  document.getElementById('wphotoBtn').style.display = allow.photo ? '' : 'none';
+  document.getElementById('aiBtn').style.display = allow.ai ? '' : 'none';
+  document.getElementById('genBtn').style.display = allow.ai ? '' : 'none';
+  document.getElementById('genHint').style.display = allow.ai ? '' : 'none';
+  document.getElementById('rawBtn').style.display = allow.raw ? '' : 'none';
+  document.getElementById('finishNote').style.display = (allow.ai || allow.raw) ? 'none' : '';
+  var open = [];
+  if (allow.draw) open.push('✏️ 그리기'); if (allow.photo) open.push('📷 사진'); if (allow.ai) open.push('✨ AI로 바꾸기'); if (allow.raw) open.push('그대로 쓰기'); if (allow.world) open.push('🗺️ 배경 만들기'); if (allow.gallery) open.push('👫 친구 배경');
+  var notes = [open.length ? '지금 열린 것: ' + open.join(' · ') : '선생님이 열어 주면 시작할 수 있어요.'];
+  if (allow.draw && !allow.ai && !allow.raw) notes.push('그림을 그려 두면, 선생님이 열어 줄 때 무대로 보낼 수 있어요.');
+  msg('allowNote', notes.join('<br>'), allow.draw ? 'ok' : '');
+}
+function renderHome() {
+  applyAllow();
+  var box = document.getElementById('myItems'); box.innerHTML = '';
+  store.items.slice().reverse().forEach(function (it) {
+    var d = document.createElement('div'); d.className = 'item' + (it.kind === 'world' ? ' world' : '');
+    d.innerHTML = '<img src="' + it.dataUrl + '">' + (it.sent ? '<span class="tag">무대에 보냄</span>' : '') + '<p>' + (it.kind === 'world' ? '🗺️ ' + (it.name || '내 배경') : (it.desc || it.catName || '그림')) + '</p>';
+    d.onclick = function () { if (it.kind === 'world') { show('pStage'); setTimeout(function () { useWorld('my_' + it.id); }, 300); } else { if (confirm('이 그림을 지금 무대로 보낼까요?')) sendSprite(it); } };
+    box.appendChild(d);
+  });
+  document.getElementById('emptyNote').style.display = store.items.length ? 'none' : '';
+}
+document.getElementById('goDraw').onclick = function () { resetDraw(); show('pDraw'); };
+document.getElementById('goWorld').onclick = function () { resetWorld(); show('pWorld'); };
+document.getElementById('goStage').onclick = function () { show('pStage'); };
+document.getElementById('goCtrl').onclick = function () { openCtrl(null); };
+
+/* ───────── 확대·축소·이동 (두 손가락 + 버튼) ───────── */
+function Zoomable(wrap, layer, painterRef) {
+  var z = { s: 1, tx: 0, ty: 0 }, ptrs = {}, pinch = null;
+  function apply() {
+    var W = wrap.clientWidth, H = wrap.clientHeight;
+    z.s = Math.max(1, Math.min(5, z.s));
+    z.tx = Math.min(0, Math.max(W - W*z.s, z.tx)); z.ty = Math.min(0, Math.max(H - H*z.s, z.ty));   // 화면 밖으로 못 나가게
+    layer.style.transform = 'translate(' + z.tx + 'px,' + z.ty + 'px) scale(' + z.s + ')';
+  }
+  function zoomAt(f, cx, cy) { var ns = Math.max(1, Math.min(5, z.s*f)); f = ns/z.s; z.tx = cx - (cx - z.tx)*f; z.ty = cy - (cy - z.ty)*f; z.s = ns; apply(); }
+  wrap.addEventListener('pointerdown', function (e) { ptrs[e.pointerId] = [e.clientX, e.clientY]; if (Object.keys(ptrs).length === 2) { if (painterRef.p) painterRef.p.cancelStroke(); pinch = start(); } }, true);
+  wrap.addEventListener('pointermove', function (e) {
+    if (!(e.pointerId in ptrs)) return; ptrs[e.pointerId] = [e.clientX, e.clientY];
+    if (!pinch || Object.keys(ptrs).length < 2) return;
+    var cur = start(), f = cur.d / (pinch.d || 1), r = wrap.getBoundingClientRect();
+    var ns = Math.max(1, Math.min(5, pinch.s*f)), ff = ns/pinch.s;
+    var px = pinch.cx - r.left, py = pinch.cy - r.top;                       // 처음 두 손가락 가운데를 기준으로 확대
+    z.tx = pinch.tx + (cur.cx - pinch.cx) - (px - pinch.tx)*(ff - 1); z.ty = pinch.ty + (cur.cy - pinch.cy) - (py - pinch.ty)*(ff - 1); z.s = ns; apply();
+  }, true);
+  function end(e) { delete ptrs[e.pointerId]; if (Object.keys(ptrs).length < 2) pinch = null; }
+  ['pointerup', 'pointercancel'].forEach(function (ev) { wrap.addEventListener(ev, end, true); });
+  function start() { var ids = Object.keys(ptrs), a = ptrs[ids[0]], b = ptrs[ids[1]]; return { d: Math.hypot(a[0]-b[0], a[1]-b[1]), cx: (a[0]+b[0])/2, cy: (a[1]+b[1])/2, s: z.s, tx: z.tx, ty: z.ty }; }
+  wrap.querySelectorAll('.zoomBtns button').forEach(function (b) { b.addEventListener('pointerdown', function (e) { e.stopPropagation(); }, true); b.onclick = function (e) { e.stopPropagation(); var W = wrap.clientWidth, H = wrap.clientHeight;
+    if (b.dataset.z === '0') { z = { s: 1, tx: 0, ty: 0 }; apply(); } else zoomAt(b.dataset.z === '+' ? 1.4 : 1/1.4, W/2, H/2); }; });
+  wrap.addEventListener('wheel', function (e) { e.preventDefault(); var r = wrap.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.15 : 1/1.15, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  return { reset: function () { z = { s: 1, tx: 0, ty: 0 }; apply(); }, active: function () { return !!pinch; } };
+}
+var drawZoomRef = { p: null }, wdrawZoomRef = { p: null };
+var drawZoom = Zoomable(document.getElementById('drawWrap'), document.getElementById('drawZoom'), drawZoomRef);
+var wdrawZoom = Zoomable(document.getElementById('wdrawWrap'), document.getElementById('wdrawZoom'), wdrawZoomRef);
+
+/* ───────── 그림판 공통 ───────── */
+function Painter(canvas, w, h, opts) {
+  canvas.width = w; canvas.height = h;
+  var c = canvas.getContext('2d'), color = '#1b2533', size = 6, eraser = false, hist = [], drawing = false, last = null, zoomRef = opts && opts.zoomRef;
+  if (opts && opts.bg) { c.fillStyle = opts.bg; c.fillRect(0, 0, w, h); }
+  function pos(e) { var r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * w / r.width, y: (e.clientY - r.top) * h / r.height }; }
+  function snap() { hist.push(c.getImageData(0, 0, w, h)); if (hist.length > 20) hist.shift(); }
+  canvas.addEventListener('pointerdown', function (e) { if (zoomRef && zoomRef.z && zoomRef.z.active()) return; e.preventDefault(); canvas.setPointerCapture(e.pointerId); snap(); drawing = true; last = pos(e); dot(last); });
+  canvas.addEventListener('pointermove', function (e) { if (!drawing) return; if (zoomRef && zoomRef.z && zoomRef.z.active()) { cancelStroke(); return; } var p = pos(e); c.globalCompositeOperation = eraser ? 'destination-out' : 'source-over'; c.strokeStyle = color; c.lineWidth = size; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(last.x, last.y); c.lineTo(p.x, p.y); c.stroke(); last = p; });
+  canvas.addEventListener('pointerup', function () { drawing = false; c.globalCompositeOperation = 'source-over'; });
+  function cancelStroke() { if (!drawing) return; drawing = false; c.globalCompositeOperation = 'source-over'; var im = hist.pop(); if (im) c.putImageData(im, 0, 0); }   // 두 손가락이 닿으면 그리던 선 취소
+  function dot(p) { c.globalCompositeOperation = eraser ? 'destination-out' : 'source-over'; c.fillStyle = color; c.beginPath(); c.arc(p.x, p.y, size/2, 0, 6.3); c.fill(); }
+  return {
+    setColor: function (v) { color = v; eraser = false; }, setSize: function (v) { size = v; }, setEraser: function (v) { eraser = v; },
+    undo: function () { var im = hist.pop(); if (im) c.putImageData(im, 0, 0); },
+    clear: function () { snap(); c.clearRect(0, 0, w, h); if (opts && opts.bg) { c.fillStyle = opts.bg; c.fillRect(0, 0, w, h); } },
+    fill: function () { snap(); c.globalCompositeOperation = 'destination-over'; c.fillStyle = color; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'source-over'; },
+    putImage: function (im) { snap(); c.clearRect(0, 0, w, h); var s = Math.min(w/im.width, h/im.height), dw = im.width*s, dh = im.height*s; c.drawImage(im, (w-dw)/2, (h-dh)/2, dw, dh); },
+    cancelStroke: cancelStroke,
+    canvas: canvas, ctx: c, isEmpty: function () { var d = c.getImageData(0, 0, w, h).data; for (var i = 3; i < d.length; i += 4) if (d[i] > 10) return false; return true; }
+  };
+}
+function palette(el, painter, cls) {
+  el.innerHTML = '';
+  COLORS.forEach(function (col, i) { var d = document.createElement('div'); d.className = 'sw' + (i === 0 ? ' on' : ''); d.style.background = col; d.onclick = function () { painter.setColor(col); el.querySelectorAll('.sw').forEach(function (x) { x.classList.toggle('on', x === d); }); var er = document.getElementById('eraser'); if (er) er.classList.remove('on'); }; el.appendChild(d); });
+}
+
+/* 그림 방향: 도안이 있으면 도안 기본값, 아니면 오른쪽 */
+var face = 'right';
+function setFace(f) { face = f; document.querySelectorAll('#faceChips .chip').forEach(function (c) { c.classList.toggle('on', c.dataset.f === f); }); }
+document.querySelectorAll('#faceChips .chip').forEach(function (c) { c.onclick = function () { setFace(c.dataset.f); }; });
+function defaultFace(ex) { var r = ex && ex.guide && StageGuides.rigs[ex.guide]; return r && r.noFlip ? 'front' : (r && r.faceLeft ? 'left' : 'right'); }
+
+/* 밤 배경: 화면에만 검게 보인다 (보내는 그림은 투명) */
+var nightOn = false, constelKey = null;
+function setNightBg(on) { nightOn = on; document.getElementById('drawWrap').style.background = on ? '#0b0f24' : '#fff'; document.getElementById('nightBg').classList.toggle('on', on); }
+document.getElementById('nightBg').onclick = function () { setNightBg(!nightOn); };
+/* 별자리 도안 고르기 */
+function renderConstelChips(show) {
+  var box = document.getElementById('constelChips'); box.innerHTML = ''; box.style.display = show ? '' : 'none'; if (!show) return;
+  var items = [['', '도안 없음']].concat(Object.keys(StageGuides.constellations).map(function (k) { return [k, StageGuides.constellations[k].name]; }));
+  items.forEach(function (it) { var c = document.createElement('span'); c.className = 'chip' + ((it[0] || '') === (constelKey || '') ? ' on' : ''); c.textContent = it[1];
+    c.onclick = function () { constelKey = it[0] || null; box.querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === c); }); drawConstelGuide(); if (constelKey) { starMode = true; lastStar = null; document.getElementById('starTool').classList.add('on'); msg('drawMsg', '번호 순서대로 ⭐를 톡톡 찍어요. 다 찍으면 [새 줄 시작]으로 다른 줄을 그려도 돼요', 'ok'); } };
+    box.appendChild(c); });
+}
+function drawConstelGuide() { var gc = document.getElementById('guide'), c = gc.getContext('2d'); gc.width = 800; gc.height = 800; c.clearRect(0, 0, 800, 800); if (constelKey) StageGuides.drawConstellation(constelKey, c, 800, { alpha: 0.55, color: nightOn ? '#9fb8ff' : '#5a6a99' }); }
+document.getElementById('starNew').onclick = function () { lastStar = null; msg('drawMsg', '새 줄: 다음에 찍는 별부터 새로 이어져요', 'ok'); };
+/* 별 도구: 톡톡 찍으면 별이 생기고 앞 별과 선으로 이어진다 (별자리) */
+var starMode = false, lastStar = null;
+document.getElementById('starTool').onclick = function () { starMode = !starMode; this.classList.toggle('on', starMode); lastStar = null; msg('drawMsg', starMode ? '별 도구: 톡톡 찍어요. 다시 누르면 붓으로 돌아가요' : '', starMode ? 'ok' : ''); };
+document.getElementById('draw').addEventListener('pointerdown', function (e) {
+  if (!starMode || window._pinching) return; e.stopImmediatePropagation(); e.preventDefault();
+  var r = this.getBoundingClientRect(), x = (e.clientX - r.left)*800/r.width, y = (e.clientY - r.top)*800/r.height, c = P.ctx;
+  /* 도안이 있으면 가까운 도안 점에 붙는다 */
+  if (constelKey) { var cs = StageGuides.constellations[constelKey], best = null, bd = 40; cs.pts.forEach(function (p) { var d = Math.hypot(p[0]*0.8 - x, p[1]*0.8 - y); if (d < bd) { bd = d; best = p; } }); if (best) { x = best[0]*0.8; y = best[1]*0.8; } }
+  c.save(); c.globalCompositeOperation = 'source-over';
+  if (lastStar) { c.strokeStyle = 'rgba(170,200,255,.35)'; c.lineWidth = 10; c.beginPath(); c.moveTo(lastStar.x, lastStar.y); c.lineTo(x, y); c.stroke();     // 빛나는 선
+    c.strokeStyle = 'rgba(255,250,230,.95)'; c.lineWidth = 3; c.beginPath(); c.moveTo(lastStar.x, lastStar.y); c.lineTo(x, y); c.stroke(); }
+  var halo = c.createRadialGradient(x, y, 2, x, y, 34); halo.addColorStop(0, 'rgba(255,250,200,.95)'); halo.addColorStop(0.35, 'rgba(255,240,160,.55)'); halo.addColorStop(1, 'rgba(255,240,160,0)');
+  c.fillStyle = halo; c.beginPath(); c.arc(x, y, 34, 0, 6.3); c.fill();                                                                       // 광채
+  c.fillStyle = '#fffbe6'; c.strokeStyle = '#ffd166'; c.lineWidth = 2; c.beginPath();
+  for (var i = 0; i < 10; i++) { var rr = i % 2 ? 6 : 15, a = -Math.PI/2 + i*Math.PI/5; c.lineTo(x + Math.cos(a)*rr, y + Math.sin(a)*rr); }
+  c.closePath(); c.fill(); c.stroke(); c.restore(); lastStar = { x: x, y: y };
+}, true);
+
+/* ───────── C 그림 만들기 ───────── */
+var P = null, curEx = null, guideOn = true, result = null;
+var exBox = document.getElementById('exhibits');
+EXHIBITS.forEach(function (ex) {
+  var d = document.createElement('div'); d.className = 'card'; d.dataset.id = ex.id;
+  if (ex.guide) { var cv = document.createElement('canvas'); cv.width = 160; cv.height = 160; cv.style.width = '64px'; cv.style.height = '64px'; StageGuides.draw(ex.guide, cv.getContext('2d'), 160, { color: '#333', width: 4 }); d.appendChild(cv); }
+  else { var ic = document.createElement('div'); ic.className = 'ic'; ic.textContent = ex.ic; d.appendChild(ic); }
+  var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = ex.nm; d.appendChild(nm);
+  d.onclick = function () { pickExhibit(ex, d); if (ex.id === 'photo') { photoForTrace = true; document.getElementById('photoIn').click(); } }; exBox.appendChild(d);
+});
+var photoForTrace = false;
+function resetDraw() { curEx = null; result = null; setNightBg(false); constelKey = null; exBox.querySelectorAll('.card').forEach(function (c) { c.classList.remove('on'); }); document.getElementById('drawArea').style.display = 'none'; document.getElementById('resultBox').style.display = 'none'; document.getElementById('desc').value = ''; msg('drawMsg', ''); }
+function pickExhibit(ex, card) {
+  curEx = ex; traceMode = false; document.getElementById('guide').style.opacity = 1; exBox.querySelectorAll('.card').forEach(function (c) { c.classList.toggle('on', c === card); });
+  document.getElementById('drawArea').style.display = '';
+  var cv = document.getElementById('draw'); P = Painter(cv, 800, 800, { zoomRef: { z: drawZoom } }); drawZoomRef.p = P; drawZoom.reset(); palette(document.getElementById('palette'), P);
+  applyAllow();
+  document.querySelectorAll('#pDraw .size').forEach(function (s, i) { s.classList.toggle('on', i === 0); });
+  drawGuide(ex); setFace(defaultFace(ex));
+  starMode = false; lastStar = null; ['starTool', 'starNew', 'nightBg'].forEach(function (id) { document.getElementById(id).style.display = ex.art ? '' : 'none'; }); document.getElementById('starTool').classList.remove('on');
+  setNightBg(!!ex.art); constelKey = null; renderConstelChips(ex.art);
+  if (ex.art) msg('drawMsg', '그림이나 별자리를 그려요. ⭐ 별 도구로 톡톡 찍으면 별이 선으로 이어져요. 무대로 보내면 마법의 밤에서 내 캐릭터로 들어 옮기고 돌려서 전시해요.', 'ok');
+  var tg = document.getElementById('tags'); tg.innerHTML = '';
+  ex.tags.concat(COMMON_TAGS).forEach(function (t) { var c = document.createElement('span'); c.className = 'chip'; c.textContent = t; c.onclick = function () { var ta = document.getElementById('desc'); ta.value = (ta.value.trim() + ' ' + t).trim(); }; tg.appendChild(c); });
+  document.getElementById('resultBox').style.display = 'none'; msg('drawMsg', '');
+  cv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function drawGuide(ex) {
+  var gc = document.getElementById('guide'); gc.width = 800; gc.height = 800; var c = gc.getContext('2d'); c.clearRect(0, 0, 800, 800);
+  document.getElementById('guideNote').textContent = ex.guide ? '(연한 도안 위에 그리거나 색칠해요)' : '(마음껏 그려요)';
+  document.getElementById('guideToggle').style.display = ex.guide ? '' : 'none';
+  if (ex.art) { document.getElementById('guideToggle').style.display = ''; if (guideOn) drawConstelGuide(); return; }
+  if (!ex.guide || !guideOn) return;
+  StageGuides.draw(ex.guide, c, 800, { alpha: 0.45, color: '#555', width: 7 });   // 윤곽선 도안: 따라 그리거나 색칠
+}
+function cutoutPaperLike(im) { return miniEngine ? miniEngine.cutout(im, 512) : (function () { var c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return c; })(); }
+document.querySelectorAll('#pDraw .size').forEach(function (s) { s.onclick = function () { P.setSize(+s.dataset.s); document.querySelectorAll('#pDraw .size').forEach(function (x) { x.classList.toggle('on', x === s); }); }; });
+document.getElementById('eraser').onclick = function () { var on = !this.classList.contains('on'); this.classList.toggle('on', on); P.setEraser(on); };
+document.getElementById('undo').onclick = function () { P.undo(); };
+document.getElementById('clearDraw').onclick = function () { if (confirm('다 지울까요?')) P.clear(); };
+document.getElementById('guideToggle').onclick = function () { guideOn = !guideOn; this.textContent = guideOn ? '도안 끄기' : '도안 켜기'; if (traceMode) { document.getElementById('guide').style.opacity = guideOn ? 1 : 0; } else drawGuide(curEx); };
+/* 사진 올리기 → 선택지 3개 */
+var photoImg = null, pendingBg = null;
+document.getElementById('photoIn').onchange = function (e) {
+  var f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  var im = new Image(); im.onload = function () { photoImg = shrink(im, 1280); if (photoForTrace) { photoForTrace = false; document.getElementById('optTrace').click(); return; } document.getElementById('sheetImg').src = photoImg.toDataURL('image/jpeg', 0.8); document.getElementById('sheet').classList.add('on'); }; im.src = URL.createObjectURL(f);
+};
+function shrink(im, max) { var s = Math.min(1, max/Math.max(im.width, im.height)); var c = document.createElement('canvas'); c.width = Math.round(im.width*s); c.height = Math.round(im.height*s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c; }
+function closeSheet() { document.getElementById('sheet').classList.remove('on'); }
+document.getElementById('optCancel').onclick = closeSheet;
+/* ① 대상만 오리기 → 누끼 편집기 (톡톡 눌러 배경 지우기 / 대상만 남기기 / 자동 / AI) */
+document.getElementById('optCut').onclick = function () { closeSheet(); CutEditor.open(photoImg); };
+var CutEditor = (function () {
+  var ed = document.getElementById('cutEd'), cv = document.getElementById('cutCv'), ctx = cv.getContext('2d', { willReadFrequently: true });
+  var mode = 'erase', hist = [], orig = null, W = 0, H = 0;
+  function open(img) {
+    var s = Math.min(1, 800/Math.max(img.width, img.height)); W = Math.round(img.width*s); H = Math.round(img.height*s);
+    cv.width = W; cv.height = H; ctx.clearRect(0, 0, W, H); ctx.drawImage(img, 0, 0, W, H);
+    orig = ctx.getImageData(0, 0, W, H); hist = []; setMode('erase'); ed.classList.add('on');
+  }
+  function setMode(m) { mode = m; ed.querySelectorAll('[data-m]').forEach(function (b) { b.classList.toggle('on', b.dataset.m === m); });
+    document.getElementById('cutHint').textContent = m === 'erase' ? '지울 배경을 톡톡 눌러요. 비슷한 색이 이어진 곳이 함께 지워져요.' : '남길 대상을 톡톡 눌러요. 누른 곳과 이어진 부분만 남아요.'; }
+  ed.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { setMode(b.dataset.m); }; });
+  function snap() { hist.push(ctx.getImageData(0, 0, W, H)); if (hist.length > 15) hist.shift(); }
+  /* 누른 점에서 비슷한 색으로 이어진 영역 찾기 (마법봉) */
+  function region(x0, y0, tol) {
+    var d = ctx.getImageData(0, 0, W, H).data, seen = new Uint8Array(W*H), st = [y0*W + x0], i0 = (y0*W + x0)*4;
+    var r0 = d[i0], g0 = d[i0+1], b0 = d[i0+2]; if (d[i0+3] < 10) return null;
+    while (st.length) { var p = st.pop(); if (seen[p]) continue; var i = p*4; if (d[i+3] < 10) continue;
+      if (Math.abs(d[i]-r0) + Math.abs(d[i+1]-g0) + Math.abs(d[i+2]-b0) > tol*3) continue; seen[p] = 1;
+      var x = p % W; if (x > 0) st.push(p-1); if (x < W-1) st.push(p+1); if (p >= W) st.push(p-W); if (p < W*(H-1)) st.push(p+W); }
+    return seen;
+  }
+  cv.addEventListener('pointerdown', function (e) {
+    var r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left)*W/r.width), y = Math.floor((e.clientY - r.top)*H/r.height);
+    if (x < 0 || y < 0 || x >= W || y >= H) return;
+    var tol = +document.getElementById('cutTol').value, seen = region(x, y, tol); if (!seen) return;
+    snap(); var id = ctx.getImageData(0, 0, W, H), d = id.data;
+    if (mode === 'erase') { for (var p = 0; p < W*H; p++) if (seen[p]) d[p*4+3] = 0; }
+    else { for (var q = 0; q < W*H; q++) if (!seen[q]) d[q*4+3] = 0; }
+    ctx.putImageData(id, 0, 0);
+  });
+  document.getElementById('cutUndo').onclick = function () { var im = hist.pop(); if (im) ctx.putImageData(im, 0, 0); };
+  document.getElementById('cutReset').onclick = function () { snap(); ctx.putImageData(orig, 0, 0); };
+  document.getElementById('cutAuto').onclick = function () { var c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').putImageData(orig, 0, 0); var cut = miniEngine.cutout(c, 800); if (!cut) return; snap(); ctx.clearRect(0, 0, W, H); ctx.drawImage(cut, cut.ox, cut.oy); };
+  document.getElementById('cutAi').onclick = function () {
+    if (!serverOn) { alert('서버가 연결되어 있지 않아요'); return; }
+    if (!allow.ai) { alert('선생님이 AI를 열어 주면 할 수 있어요'); return; }
+    document.getElementById('cutHint').textContent = 'AI가 배경을 지우는 중… (약 10초)';
+    StageServer.call('ai', { seat: seat, dataUrl: cv.toDataURL('image/jpeg', 0.85), desc: '', mode: 'cutout' }).then(function (r) {
+      if (!r || !r.ok) { document.getElementById('cutHint').textContent = (r && r.msg) || 'AI가 실패했어요'; return; }
+      var im = new Image(); im.onload = function () { var cut = miniEngine.cutout(im, 800); if (!cut) return; snap(); W = cut.width; H = cut.height; cv.width = W; cv.height = H; ctx.drawImage(cut, 0, 0); document.getElementById('cutHint').textContent = '남은 부분은 톡톡 눌러 더 지워요.'; }; im.src = r.dataUrl;
+    });
+  };
+  document.getElementById('cutCancel').onclick = function () { ed.classList.remove('on'); };
+  document.getElementById('cutDone').onclick = function () {
+    ed.classList.remove('on');
+    var cr = StageGuides.cropBox(cv, 4); if (!cr) { msg('drawMsg', '남은 부분이 없어요', 'no'); return; }
+    P.clear(); P.putImage(cr.canvas); P.photo = false;
+    msg('drawMsg', '대상만 남겼어요. 더 그리거나, 방향과 설명을 정해요.', 'ok');
+  };
+  return { open: open };
+})();
+/* ④ 흐리게 깔고 따라 그리기: 사진은 도안(guide) 층에만 들어가고 결과엔 남지 않는다 */
+document.getElementById('optTrace').onclick = function () {
+  closeSheet(); var gc = document.getElementById('guide'), c = gc.getContext('2d'); c.clearRect(0, 0, 800, 800);
+  var s2 = Math.min(760/photoImg.width, 760/photoImg.height), dw = photoImg.width*s2, dh = photoImg.height*s2;
+  c.save(); c.globalAlpha = 0.3; c.filter = 'blur(1.5px) grayscale(0.4)'; c.drawImage(photoImg, (800-dw)/2, (800-dh)/2, dw, dh); c.restore();
+  P.clear(); P.photo = false; guideOn = true; document.getElementById('guideToggle').style.display = ''; document.getElementById('guideToggle').textContent = '도안 끄기'; traceMode = true;
+  msg('drawMsg', '사진이 연하게 깔렸어요. 선을 따라 그려 봐요. 사진은 결과에 안 남아요.', 'ok');
+};
+var traceMode = false;
+/* ② 그대로 배경으로: 배경 만들기로 이동, 종류를 고르면 사진이 깔림 */
+document.getElementById('optBg').onclick = function () {
+  closeSheet();
+  if (!allow.world) { msg('drawMsg', '선생님이 배경 만들기를 열어 주면 할 수 있어요', 'no'); return; }
+  pendingBg = photoImg; resetWorld(); show('pWorld'); msg('worldMsg', '어떤 곳인지 고르면 사진이 배경으로 깔려요', 'ok');
+};
+/* ③ AI로 바꾸기: 사진을 그림판에 올리고 설명 → AI 버튼 */
+document.getElementById('optAi').onclick = function () {
+  closeSheet(); P.clear(); P.putImage(photoImg); P.photo = true;
+  msg('drawMsg', allow.ai ? '사진을 한 줄로 설명하고 [AI로 바꾸기]를 눌러요' : '선생님이 AI로 바꾸기를 열어 주면 할 수 있어요', allow.ai ? 'ok' : 'no');
+  document.getElementById('desc').scrollIntoView({ behavior: 'smooth' });
+};
+
+/* 그림 → 무대용 이미지(투명 PNG). 사진이면 흰 배경 오려내기 */
+function spriteFromCanvas() {
+  var src = P.canvas;
+  if (P.photo) { var cut = miniEngine.cutout(src, 512); return cut ? { canvas: cut, rigBox: null } : null; }
+  var cr = StageGuides.cropBox(src, 4); if (!cr) return null;
+  return { canvas: cr.canvas, rigBox: (curEx && curEx.guide && !traceMode) ? { ox: cr.ox, oy: cr.oy, s: 0.8 } : null };   // 도안 좌표(1000) → 그림판(800)
+}
+function finishSprite(r, how, ai) {
+  var canvas = r.canvas || r, desc = document.getElementById('desc').value.trim();
+  result = { id: 'k' + seat + '_' + Date.now(), kind: 'sprite', seat: seat, nick: nick, cat: (ai && ai.cat) || curEx.cat, catName: curEx.nm, desc: desc, abil: (ai && ai.abil) || miniEngine.parseAbilities(desc), dataUrl: canvas.toDataURL('image/png'), how: how, sent: false,
+             rig: (r.rigBox && curEx.guide) ? curEx.guide : null, rigBox: Object.assign({}, r.rigBox || {}, { face: face }), face: face };
+  document.getElementById('resultImg').src = result.dataUrl;
+  document.getElementById('resultBox').style.display = '';
+  store.items.push(result); save();
+  serverSave(result);
+  document.getElementById('resultBox').scrollIntoView({ behavior: 'smooth' });
+}
+document.getElementById('rawBtn').onclick = function () { if (P.isEmpty()) { msg('drawMsg', '먼저 그림을 그려요', 'no'); return; } var r = spriteFromCanvas(); if (r) finishSprite(r, 'raw'); };
+document.getElementById('genBtn').onclick = function () {
+  if (!allow.ai) { msg('drawMsg', '선생님이 AI를 열어 주면 할 수 있어요', 'no'); return; }
+  var desc = document.getElementById('desc').value.trim();
+  if (!desc) { msg('drawMsg', '무엇을 만들지 한 줄 써 주세요', 'no'); return; }
+  if (!serverOn) { msg('drawMsg', '실시간 연결(서버)이 있어야 AI로 만들 수 있어요', 'no'); return; }
+  msg('drawMsg', 'AI가 그림을 만들고 있어요… (약 10초)', '');
+  StageServer.call('ai', { seat: seat, desc: desc, mode: 'create' }).then(function (r) {
+    if (!r) { msg('drawMsg', '서버 연결을 확인해 주세요', 'no'); return; }
+    if (!r.ok) { msg('drawMsg', r.msg || 'AI가 실패했어요', 'no'); return; }
+    var im = new Image(); im.onload = function () { msg('drawMsg', r.left !== undefined ? '완성! 오늘 AI는 ' + r.left + '번 더 할 수 있어요' : '', 'ok'); finishSprite({ canvas: miniEngine.cutout(im, 640), rigBox: null }, 'ai', r); }; im.src = r.dataUrl;
+  });
+};
+document.getElementById('aiBtn').onclick = function () {
+  if (P.isEmpty()) { msg('drawMsg', '먼저 그림을 그려요', 'no'); return; }
+  var desc = document.getElementById('desc').value.trim();
+  if (!desc) { msg('drawMsg', '그림을 한 줄로 설명해 주면 AI가 더 잘 알아들어요', 'no'); return; }
+  msg('drawMsg', 'AI가 그림을 만들고 있어요… (약 10초)', '');
+  aiTransform(P.canvas.toDataURL('image/jpeg', 0.8), desc, curEx).then(function (r) {
+    if (!r) { msg('drawMsg', '아직 서버가 연결되지 않았어요. "그대로 쓰기"로 보낼 수 있어요.', 'no'); return; }
+    if (r.fail) return;
+    var im = new Image(); im.onload = function () {
+      msg('drawMsg', r.left !== undefined ? '완성! 오늘 AI는 ' + r.left + '번 더 할 수 있어요' : '', 'ok');
+      var cut = miniEngine.cutout(im, 640);
+      /* AI 에 "같은 구도 유지"를 요구했으므로 도안 리그를 같은 비율로 적용한다 (정사각 결과일 때만) */
+      var rb = (cut && curEx.guide && !traceMode && !P.photo && Math.abs(im.width - im.height) < im.width*0.05) ? { ox: cut.ox, oy: cut.oy, s: im.width*cut.s/1000 } : null;
+      finishSprite({ canvas: cut, rigBox: rb }, 'ai', r);
+    }; im.src = r.dataUrl;
+  });
+};
+/* AI: 서버(Code.gs)의 Gemini 호출. 서버가 없으면 null */
+function aiTransform(dataUrl, desc, ex) {
+  if (!serverOn) return Promise.resolve(null);
+  return StageServer.call('ai', { seat: seat, dataUrl: dataUrl, desc: desc, guide: ex && ex.guide, mode: P.photo ? 'cutout' : 'transform' }).then(function (r) {
+    if (!r) return null;
+    if (!r.ok) { msg('drawMsg', r.msg || 'AI가 실패했어요', 'no'); return { fail: true }; }
+    lastAi = r; return r;
+  });
+}
+var lastAi = null;
+function sendSprite(it) {
+  if (serverOn) (savePromises[it.id] || Promise.resolve()).then(function () {    // 저장이 끝난 뒤 보낸다 (Drive 업로드 2~3초)
+    return StageServer.call('send', { id: it.id, kind: 'sprite' }).then(function (r) { if (!r || !r.ok) return new Promise(function (res) { setTimeout(res, 2500); }).then(function () { return StageServer.call('send', { id: it.id, kind: 'sprite' }); }); return r; });
+  }).then(function (r) { if (r && r.ok === false) msg('ctrlMsg', '무대로 보내지 못했어요. 다시 눌러 봐요', 'no'); });
+  else StageBus.send({ type: 'sprite', id: it.id, seat: it.seat, nick: it.nick, cat: it.cat, desc: it.desc, abil: it.abil, rig: it.rig, rigBox: it.rigBox, face: it.face, dataUrl: it.dataUrl, transparent: true });
+  it.sent = true; save();
+}
+document.getElementById('sendSprite').onclick = function () { sendSprite(result); msg('drawMsg', '무대로 보냈어요! 프로젝터를 봐요 👀', 'ok'); renderHome(); var id = result.id; setTimeout(function () { openCtrl(id); }, 1200); };
+document.getElementById('keepSprite').onclick = function () { renderHome(); show('pHome'); };
+
+/* ───────── D 배경 만들기 ───────── */
+var WP = null, wkind = null, lines = { surface: 0.5, bottom: 0.85 };
+document.querySelectorAll('#kinds .card').forEach(function (c) { c.onclick = function () { pickKind(c.dataset.k, c); }; });
+function resetWorld() { wkind = null; document.querySelectorAll('#kinds .card').forEach(function (c) { c.classList.remove('on'); }); document.getElementById('worldArea').style.display = 'none'; document.getElementById('wname').value = ''; document.getElementById('wdesc').value = ''; msg('worldMsg', ''); }
+function pickKind(k, card) {
+  wkind = k; document.querySelectorAll('#kinds .card').forEach(function (c) { c.classList.toggle('on', c === card); });
+  document.getElementById('worldArea').style.display = '';
+  WP = Painter(document.getElementById('wdraw'), 1280, 720, { bg: '#ffffff', zoomRef: { z: wdrawZoom } }); wdrawZoomRef.p = WP; wdrawZoom.reset(); WP.setSize(8); palette(document.getElementById('wpalette'), WP);
+  lines = { surface: k === 'water' ? 0.06 : 0.5, bottom: 0.85 };
+  buildLines();
+  if (pendingBg) { WP.putImage(pendingBg); pendingBg = null; }
+  var tg = document.getElementById('wtags'); tg.innerHTML = '';
+  WORLD_TAGS.forEach(function (t) { var c = document.createElement('span'); c.className = 'chip'; c.textContent = t; c.onclick = function () { var ta = document.getElementById('wdesc'); ta.value = (ta.value.trim() + ' ' + t).trim(); }; tg.appendChild(c); });
+}
+function buildLines() {
+  var box = document.getElementById('lines'); box.innerHTML = '';
+  var want = { water: ['surface', 'bottom'], landsky: ['bottom'], all: ['surface', 'bottom'], free: [] }[wkind];
+  document.getElementById('lineNote').style.display = want.length ? '' : 'none';
+  want.forEach(function (key) {
+    var d = document.createElement('div'); d.className = 'hline ' + (key === 'bottom' ? 'ground' : ''); d.style.top = (lines[key]*100) + '%'; d.style.color = key === 'bottom' ? '#b45309' : '#1f6feb';
+    d.innerHTML = '<span>' + (key === 'bottom' ? '땅' : '물 표면') + '</span><div class="handle">↕</div>';
+    var h = d.querySelector('.handle');
+    h.addEventListener('pointerdown', function (e) { e.preventDefault(); h.setPointerCapture(e.pointerId); h.drag = true; });
+    h.addEventListener('pointermove', function (e) { if (!h.drag) return; var r = box.getBoundingClientRect(); var v = Math.max(0.03, Math.min(0.97, (e.clientY - r.top)/r.height)); lines[key] = v; d.style.top = (v*100) + '%'; });
+    h.addEventListener('pointerup', function () { h.drag = false; if (lines.surface > lines.bottom - 0.05) { lines.surface = lines.bottom - 0.05; buildLines(); } });
+    box.appendChild(d);
+  });
+}
+document.querySelectorAll('.wsize').forEach(function (s) { s.onclick = function () { WP.setSize(+s.dataset.s); document.querySelectorAll('.wsize').forEach(function (x) { x.classList.toggle('on', x === s); }); }; });
+document.getElementById('wfill').onclick = function () { WP.fill(); };
+document.getElementById('wundo').onclick = function () { WP.undo(); };
+document.getElementById('wclear').onclick = function () { if (confirm('다 지울까요?')) WP.clear(); };
+document.getElementById('wphotoIn').onchange = function (e) { var f = e.target.files[0]; if (!f) return; var im = new Image(); im.onload = function () { WP.putImage(im); }; im.src = URL.createObjectURL(f); };
+document.getElementById('saveWorld').onclick = function () {
+  var name = document.getElementById('wname').value.trim() || (nick + '의 장소');
+  var band = wkind === 'water' ? { surface: lines.surface, bottom: lines.bottom } : wkind === 'landsky' ? { bottom: lines.bottom } : wkind === 'all' ? { surface: lines.surface, bottom: lines.bottom } : {};
+  var it = { id: 'w' + seat + '_' + Date.now(), kind: 'world', seat: seat, nick: nick, name: name, desc: document.getElementById('wdesc').value.trim(), wkind: wkind, band: band, dataUrl: WP.canvas.toDataURL('image/jpeg', 0.85), sent: false };
+  store.items.push(it); save();
+  serverSave(it);
+  show('pStage'); setTimeout(function () { useWorld('my_' + it.id); }, 300);
+};
+
+/* ───────── G 조종·채팅 ───────── */
+var ctrlId = null, holdDir = null, holdTimer = null;
+StageRT.init('kid').then(function (mode) { if (mode === 'server') msg('ctrlMsg', '서버 경로라 조금 느리게(1~3초) 움직여요', ''); if (mode !== 'firebase') document.getElementById('nearNote').textContent = '친구하기·씨름은 실시간 연결(Firebase)이 있어야 해요.'; });
+function openCtrl(id) {
+  var sent = store.items.filter(function (i) { return i.kind === 'sprite' && i.sent; });
+  if (!sent.length) { msg('ctrlMsg', '먼저 그림을 무대로 보내요', 'no'); show('pCtrl'); return; }
+  ctrlId = id || sent[sent.length - 1].id;
+  var box = document.getElementById('ctrlPick'); box.innerHTML = '';
+  sent.forEach(function (it) { var im = document.createElement('img'); im.src = it.dataUrl; im.className = it.id === ctrlId ? 'on' : ''; im.onclick = function () { ctrlId = it.id; box.querySelectorAll('img').forEach(function (x) { x.classList.toggle('on', x === im); }); }; box.appendChild(im); });
+  var chips = document.getElementById('chatChips'); chips.innerHTML = '';
+  ['안녕!', '나 여기 있어', '같이 놀자', '씨름하자!', '춤추자 🎵', '내가 제일 빨라', '배고파', '으악!'].forEach(function (t) { var c = document.createElement('span'); c.className = 'chip'; c.textContent = t; c.onclick = function () { document.getElementById('chatIn').value = t; sendChat(); }; chips.appendChild(c); });
+  show('pCtrl');
+}
+function setDir(dx, dy) { if (!ctrlId) return; holdDir = [dx, dy]; StageRT.sendCtrl(ctrlId, dx, dy); clearInterval(holdTimer); if (dx || dy) holdTimer = setInterval(function () { StageRT.sendCtrl(ctrlId, dx, dy); }, 1500); }   // 누르고 있는 동안 1.5초마다 다시 알림(3초 자동 복귀 방지)
+document.querySelectorAll('.pad [data-d]').forEach(function (b) {
+  var d = b.dataset.d.split(',').map(Number);
+  b.addEventListener('pointerdown', function (e) { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} b.classList.add('on'); setDir(d[0], d[1]); });
+  ['pointerup', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, function (e) { if (!b.classList.contains('on')) return; b.classList.remove('on'); setDir(0, 0); }); });   // 손가락이 살짝 움직여도 계속 누른 것으로
+  b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+});
+document.getElementById('padGrab').addEventListener('pointerdown', function (e) { e.preventDefault(); if (!ctrlId) return; StageRT.sendCtrl(ctrlId, 0, 0, 'grab'); });
+function refreshGrabLabel() { var me = posMap[ctrlId]; var b = document.getElementById('padGrab'); b.textContent = me && me.hold ? '놓기' : '줍기'; b.style.background = me && me.hold ? '#e63946' : '#2ec4b6';
+  var art = !!(me && me.holdArt); document.getElementById('artRow').style.display = art ? 'flex' : 'none'; document.getElementById('artNote').style.display = art ? '' : 'none'; }
+document.querySelectorAll('#artRow [data-r]').forEach(function (b) { b.addEventListener('pointerdown', function (e) { e.preventDefault(); if (ctrlId) StageRT.sendCtrl(ctrlId, 0, 0, b.dataset.r); }); });
+function sendChat() { var t = document.getElementById('chatIn').value.trim(); if (!t || !ctrlId) return; StageRT.sendChat(ctrlId, seat, nick, t); document.getElementById('chatIn').value = ''; msg('ctrlMsg', '말풍선을 띄웠어요 💬', 'ok'); }
+document.getElementById('chatSend').onclick = sendChat;
+document.getElementById('chatIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') sendChat(); });
+/* ── 가까운 친구 · 친구하기 · 씨름 (Firebase 실시간 경로에서만) ── */
+var posMap = {}, nearIds = [], matchKey = null, myDuelId = null, lastKey = null, duelOver = false;
+function myItems() { return store.items.filter(function (i) { return i.kind === 'sprite' && i.sent; }).map(function (i) { return i.id; }); }
+function renderNear() {}                                   // (자동 목록은 쓰지 않는다)
+/* 친구하기·씨름하기: 버튼 → 무대의 캐릭터 목록에서 고르기 */
+function openPick(type) {
+  if (!ctrlId) { msg('ctrlMsg', '먼저 내 그림을 골라요', 'no'); return; }
+  if (StageRT.mode() !== 'firebase') { msg('ctrlMsg', '실시간 연결(Firebase)이 있어야 해요', 'no'); return; }
+  var mine = myItems(), list = [];
+  Object.keys(posMap).forEach(function (id) { if (id === '_t' || mine.indexOf(id) >= 0) return; var o = posMap[id]; if (!o || typeof o.x !== 'number') return; list.push({ id: id, nick: o.nick, seat: o.seat, demo: o.demo }); });
+  list.sort(function (p, q) { return (p.demo - q.demo) || (p.seat - q.seat) || String(p.nick).localeCompare(String(q.nick)); });
+  document.getElementById('pickTitle').textContent = type === 'friend' ? '🤝 누구와 친구할까요?' : '🤼 누구와 씨름할까요?';
+  var box = document.getElementById('pickList'); box.innerHTML = '';
+  if (!list.length) box.innerHTML = '<p class="small">지금 무대에 다른 친구가 없어요.</p>';
+  list.forEach(function (f) {
+    var b = document.createElement('button'); b.className = 'btn'; b.style.cssText = 'text-align:left;font-size:16px;padding:12px';
+    b.innerHTML = (f.seat ? f.seat + '번 ' : '') + (f.nick || '친구') + (f.demo ? '<br><span class="small">무대 친구</span>' : '');
+    b.onclick = function () {
+      document.getElementById('pickSheet').style.display = 'none';
+      if (type === 'friend') { StageRT.sendReq({ type: 'friend', from: ctrlId, to: f.id }); msg('ctrlMsg', (f.nick || '친구') + '와 친구가 됐어요 💛 프로젝터를 봐요', 'ok'); }
+      else { StageRT.sendReq({ type: 'ssireum', from: ctrlId, fromNick: nick, fromSeat: seat, to: f.id }); msg('ctrlMsg', f.demo ? '씨름 시작! 화면이 열리면 연타해요' : (f.nick || '친구') + '에게 씨름을 신청했어요. 수락을 기다려요…', ''); }
+    };
+    box.appendChild(b);
+  });
+  document.getElementById('pickSheet').style.display = 'flex';
+}
+document.getElementById('bFriendPick').onclick = function () { openPick('friend'); };
+document.getElementById('bDuelPick').onclick = function () { openPick('ssireum'); };
+document.getElementById('pickCancel').onclick = function () { document.getElementById('pickSheet').style.display = 'none'; };
+StageRT.init('kid').then(function (mode) {
+  if (mode !== 'firebase') return;
+  StageRT.onPos(function (m) { posMap = m; if (document.getElementById('pCtrl').classList.contains('on')) refreshGrabLabel(); });
+  /* 씨름 신청 받기 */
+  StageRT.onReq(function (r, key) {
+    if (r.type !== 'ssireum' || myItems().indexOf(r.to) < 0 || key === lastKey) return; lastKey = key;
+    var ban = document.getElementById('askBanner'); document.getElementById('askText').textContent = (r.fromSeat ? r.fromSeat + '번 ' : '') + (r.fromNick || '친구') + '가 씨름을 신청했어요!'; ban.classList.add('on');
+    document.getElementById('askYes').onclick = function () { ban.classList.remove('on'); var k = 'k_' + key; StageRT.createMatchOnce(k, { a: r.from, b: r.to, status: 'go', score: {} }); matchKey = k; myDuelId = r.to; openDuel(r.fromNick || '친구', nick); };
+    document.getElementById('askNo').onclick = function () { ban.classList.remove('on'); StageRT.sendReq({ type: 'no', from: r.to, to: r.from }); };
+    setTimeout(function () { ban.classList.remove('on'); }, 20000);
+  });
+  StageRT.onReq(function (r) { if (r.type === 'no' && myItems().indexOf(r.to) >= 0) msg('ctrlMsg', '친구가 지금은 씨름을 안 하고 싶대요', 'no'); });
+  /* 대결 진행: 내가 신청한 쪽도 여기서 화면이 열린다 */
+  StageRT.onMatch(function (m, key) {
+    var mine = myItems(), me = mine.indexOf(m.a) >= 0 ? m.a : mine.indexOf(m.b) >= 0 ? m.b : null; if (!me) return;
+    if (m.status === 'go') { if (matchKey !== key) { matchKey = key; myDuelId = me; openDuel(posMap[m.a] && posMap[m.a].nick, posMap[m.b] && posMap[m.b].nick); }
+      var sc = m.score || {}; document.getElementById('duelScore').textContent = '나 ' + (sc[me] || 0) + '  :  ' + (sc[me === m.a ? m.b : m.a] || 0) + ' 친구'; }
+    if (m.status === 'done' && matchKey === key && !duelOver) { duelOver = true; var win = m.winner === me; document.getElementById('duelBig').textContent = win ? '🎉 이겼다!' : '😵 졌다…'; document.getElementById('duelClose').style.display = ''; document.querySelectorAll('#duel .pad button').forEach(function (b) { b.disabled = true; }); }
+    if (m.status === 'cancel' && matchKey === key) { closeDuel(); msg('ctrlMsg', '씨름을 시작하지 못했어요 (무대에 둘 다 있어야 해요)', 'no'); }
+  });
+});
+var duelLastDir = null, duelStartAt = 0;
+function openDuel(na, nb) {
+  duelOver = false; duelLastDir = null; duelStartAt = Date.now() + 3000;
+  document.getElementById('duelVs').textContent = (na || '친구') + '  vs  ' + (nb || '친구');
+  document.getElementById('duelBig').textContent = '준비…'; document.getElementById('duelScore').textContent = '';
+  document.getElementById('duelClose').style.display = 'none'; document.querySelectorAll('#duel .pad button').forEach(function (b) { b.disabled = false; });
+  document.getElementById('duel').classList.add('on');
+  var n = 3, h = setInterval(function () { n--; if (n > 0) document.getElementById('duelBig').textContent = n; else { document.getElementById('duelBig').textContent = '연타!'; clearInterval(h); } }, 1000);
+}
+function closeDuel() { document.getElementById('duel').classList.remove('on'); matchKey = null; }
+document.getElementById('duelClose').onclick = closeDuel;
+document.querySelectorAll('#duel .pad button').forEach(function (b) {
+  b.addEventListener('pointerdown', function (e) { e.preventDefault(); if (!matchKey || duelOver || Date.now() < duelStartAt) return;
+    var k = b.dataset.k, inc = (duelLastDir && duelLastDir !== k) ? 2 : 1; duelLastDir = k; StageRT.tap(matchKey, myDuelId, inc);
+    b.classList.add('on'); setTimeout(function () { b.classList.remove('on'); }, 80); });
+});
+/* 내 무대에서도 조종이 되게 */
+StageRT.onCtrl(function (id, dx, dy) { if (miniEngine) miniEngine.control(id, dx, dy); });
+StageRT.onChat(function (id, text) { if (miniEngine) miniEngine.chat(id, text); });
+
+/* ───────── E 내 무대 ───────── */
+var miniEngine = null, curWorldKey = 'sea';
+function startMini() { renderStageWorlds(); renderStageItems(); }
+miniEngine = new StageEngine({ canvas: document.getElementById('mini'), soundBase: '../assets/sound/' });   // 오려내기·능력 판정에도 쓰므로 처음부터 만든다
+function renderStageWorlds() {
+  var box = document.getElementById('stageWorlds'); box.innerHTML = '';
+  var opts = [['sea', '제주 바다'], ['village', '옛 포구 마을'], ['night', '마법의 밤'], ['forest', '제주 숲']];
+  store.items.filter(function (i) { return i.kind === 'world'; }).forEach(function (w) { opts.push(['my_' + w.id, '🗺️ ' + w.name]); });
+  if (allow.gallery) Object.keys(gallery).forEach(function (id) { opts.push(['g_' + id, '👫 ' + gallery[id].name]); });
+  opts.forEach(function (o) { var c = document.createElement('span'); c.className = 'chip' + (o[0] === curWorldKey ? ' on' : ''); c.textContent = o[1]; c.onclick = function () { useWorld(o[0]); }; box.appendChild(c); });
+  document.getElementById('submitWorld').style.display = curWorldKey.indexOf('my_') === 0 ? '' : 'none';
+}
+function useWorld(key) {
+  curWorldKey = key;
+  if (key.indexOf('my_') === 0 || key.indexOf('g_') === 0) {
+    var w = key.indexOf('my_') === 0 ? store.items.filter(function (i) { return 'my_' + i.id === key; })[0] : gallery[key.slice(2)];
+    if (!w) return;
+    if (!miniEngine.custom[key]) { var im = new Image(); im.onload = function () { miniEngine.defineWorld(key, { name: w.name, kind: w.wkind || w.kind, band: w.band, desc: w.desc, img: im }); miniEngine.setWorld(key); }; im.src = w.dataUrl; }
+    else miniEngine.setWorld(key);
+  } else miniEngine.setWorld(key);
+  renderStageWorlds();
+}
+function renderStageItems() {
+  var box = document.getElementById('stageItems'); box.innerHTML = '';
+  store.items.filter(function (i) { return i.kind === 'sprite'; }).forEach(function (it) {
+    var d = document.createElement('div'); d.className = 'item'; d.innerHTML = '<img src="' + it.dataUrl + '"><p>' + (it.desc || it.catName) + '<br><b>눌러서 올리기</b></p>';
+    d.onclick = function () { var im = new Image(); im.onload = function () { var c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); miniEngine.add(c, { seat: it.seat, nick: it.nick, cat: it.cat, desc: it.desc, abil: it.abil, rig: it.rig, rigBox: it.rigBox, face: it.face }); }; im.src = it.dataUrl; };
+    box.appendChild(d);
+  });
+  if (!store.items.some(function (i) { return i.kind === 'sprite'; })) box.innerHTML = '<p class="small">아직 그림이 없어요. 그림 만들기에서 먼저 그려요.</p>';
+}
+document.getElementById('mFriend').onclick = function () { miniEngine.friends(); };
+document.getElementById('mSsireum').onclick = function () { miniEngine.tournament(); };
+document.getElementById('mDance').onclick = function () { miniEngine.dance(); };
+document.getElementById('mSound').onclick = function () { miniEngine.sound.enable(); };
+document.getElementById('submitWorld').onclick = function () {
+  var w = store.items.filter(function (i) { return 'my_' + i.id === curWorldKey; })[0]; if (!w) return;
+  if (serverOn) (savePromises[w.id] || Promise.resolve()).then(function () { return StageServer.call('send', { id: w.id, kind: 'world' }); });
+  else StageBus.send({ type: 'submitWorld', id: w.id, seat: seat, nick: nick, name: w.name, kind: w.wkind, band: w.band, desc: w.desc, dataUrl: w.dataUrl });
+  w.sent = true; save(); msg('stageMsg', '선생님께 보냈어요! 선생님이 고르면 프로젝터에 나와요.', 'ok');
+};
+applyAllow();
+</script>
+</body>
+</html>
