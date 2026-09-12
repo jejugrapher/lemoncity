@@ -1,4 +1,4 @@
-# 스케치 무대 (ai-class_sketrch)
+# 스케치 무대 (lemoncity)
 
 아이들이 그린 그림·색칠한 도안·찍은 사진이 프로젝터 위 무대(제주 바다 · 옛 포구 마을 · 마법의 밤)에 들어가 움직이는 어린이 AI 수업 도구다.
 미디어아트 전시장의 "그림이 벽에서 살아 움직이는" 형식을 교실로 가져왔다.
@@ -10,10 +10,10 @@
 
 ## 0. 주소와 암호
 
-- 첫 화면: https://jejugrapher.github.io/ai-class_sketrch/ (암호 필요)
-- 아이 화면: https://jejugrapher.github.io/ai-class_sketrch/kid/ (암호 없음, QR로 들어옴)
-- 강사 화면: https://jejugrapher.github.io/ai-class_sketrch/teacher/ (암호 필요)
-- 프로젝터: https://jejugrapher.github.io/ai-class_sketrch/stage/ (처음에 아이 화면 QR이 크게 뜬다. 강사 화면 [QR 숨기기]로 무대를 보인다)
+- 첫 화면: https://jejugrapher.github.io/lemoncity/ (암호 필요)
+- 아이 화면: https://jejugrapher.github.io/lemoncity/kid/ (암호 없음, QR로 들어옴)
+- 강사 화면: https://jejugrapher.github.io/lemoncity/teacher/ (암호 필요)
+- 프로젝터: https://jejugrapher.github.io/lemoncity/stage/ (처음에 아이 화면 QR이 크게 뜬다. 강사 화면 [QR 숨기기]로 무대를 보인다)
 
 암호는 `gate.js` 에 SHA-256 해시로만 들어 있다. 암호를 바꾸려면 새 암호의 해시를 `HASH` 에 넣는다.
 한 번 맞히면 그 브라우저 탭이 열려 있는 동안 다시 묻지 않는다.
